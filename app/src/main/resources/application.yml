@@ -1,0 +1,96 @@
+server:
+  port: 8000
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+spring:
+  application:
+    name: gaokao-assistant
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:gaokao}
+    username: ${POSTGRES_USER:gaokao}
+    password: ${POSTGRES_PASSWORD:gaokao}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  redis:
+    redisson:
+      config: |
+        singleServerConfig:
+          address: "redis://${REDIS_HOST:localhost}:${REDIS_PORT:6379}"
+          database: 0
+          connectionMinimumIdleSize: 2
+          connectionPoolSize: 16
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:sk-local-demo}
+      base-url: ${OPENAI_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode}
+      chat:
+        options:
+          model: ${AI_MODEL:qwen3.5-flash}
+    retry:
+      max-attempts: 1
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024
+        initialize-schema: true
+        remove-existing-vector-store-table: false
+
+app:
+  ai:
+    default-provider: ${APP_AI_DEFAULT_PROVIDER:dashscope}
+    config-yaml-path: ${APP_AI_CONFIG_YAML_PATH:/tmp/gaokao-assistant/llm-providers.yml}
+    agent-utils:
+      skills-root: ${APP_AI_AGENT_UTILS_SKILLS_ROOT:classpath:skills}
+    providers:
+      dashscope:
+        base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+        api-key: ${AI_BAILIAN_API_KEY:local-demo}
+        model: ${AI_MODEL:qwen3.5-flash}
+        embedding-model: text-embedding-v3
+        embedding-dimensions: 1024
+        supports-embedding: true
+      kimi:
+        base-url: https://api.moonshot.cn/v1
+        api-key: ${PROVIDER_KIMI_API_KEY:}
+        model: ${PROVIDER_KIMI_MODEL:kimi-latest}
+        supports-embedding: false
+      deepseek:
+        base-url: https://api.deepseek.com
+        api-key: ${PROVIDER_DEEPSEEK_API_KEY:}
+        model: ${PROVIDER_DEEPSEEK_MODEL:deepseek-v4-flash}
+        supports-embedding: false
+    advisors:
+      enabled: true
+      simple-logger-enabled: false
+    rag:
+      rewrite:
+        enabled: true
+      search:
+        topk-short: 20
+        topk-medium: 12
+        topk-long: 8
+  storage:
+    endpoint: ${APP_STORAGE_ENDPOINT:http://localhost:9000}
+    access-key: ${APP_STORAGE_ACCESS_KEY:minioadmin}
+    secret-key: ${APP_STORAGE_SECRET_KEY:minioadmin}
+    bucket: ${APP_STORAGE_BUCKET:gaokao-assistant}
+    region: ${APP_STORAGE_REGION:us-east-1}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}

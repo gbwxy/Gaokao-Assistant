@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高考志愿填报助手 - 后台管理控制台</title>
+  <style>
+    :root {
+      --bg: #f7f7f4;
+      --panel: #ffffff;
+      --ink: #18181b;
+      --muted: #71717a;
+      --soft: #efefea;
+      --line: #e4e4df;
+      --brand: #111827;
+      --blue: #2563eb;
+      --green: #087443;
+      --orange: #b54708;
+      --red: #b42318;
+      --purple: #6941c6;
+      --shadow: 0 18px 45px rgba(24, 24, 27, .07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid var(--line);
+      background: #fbfbf8;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+    }
+
+    .brand strong { display: block; font-size: 15px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .nav-title {
+      margin: 10px 8px 4px;
+      color: #8a8a83;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .nav button,
+    .side-link {
+      min-height: 40px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #3f3f46;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      text-align: left;
+    }
+
+    .nav button:hover,
+    .nav button.active,
+    .side-link:hover {
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    svg { width: 18px; height: 18px; flex: 0 0 auto; }
+
+    .side-card {
+      margin-top: auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .side-card div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .side-card strong { color: var(--ink); }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 64px 1fr;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 247, 244, .9);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 24px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      font-weight: 750;
+    }
+
+    .btn.primary { border-color: var(--brand); background: var(--brand); color: #fff; }
+    .btn.blue { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .btn.warn { border-color: var(--orange); background: #fff7ed; color: var(--orange); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #ededf0;
+      color: #3f3f46;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .badge.green { background: #e8f7ef; color: var(--green); }
+    .badge.orange { background: #fff3e6; color: var(--orange); }
+    .badge.blue { background: #e8f1ff; color: var(--blue); }
+    .badge.red { background: #fee4e2; color: var(--red); }
+    .badge.purple { background: #f1ecff; color: var(--purple); }
+
+    .content {
+      padding: 22px 24px 34px;
+    }
+
+    .section { display: none; }
+    .section.active { display: grid; gap: 16px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric,
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, .04);
+      min-width: 0;
+    }
+
+    .metric {
+      padding: 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .metric span { color: var(--muted); font-size: 12px; }
+    .metric strong { font-size: 26px; }
+
+    .panel-head {
+      min-height: 56px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .panel-head p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .panel-body { padding: 16px; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, minmax(130px, .5fr)) auto;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input, select {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfbf8;
+      padding: 0 11px;
+      outline: 0;
+      min-width: 0;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #111827;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, .08);
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, .75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #52525b;
+      background: #fafaf8;
+      font-weight: 850;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .provider-list,
+    .task-list,
+    .kv {
+      display: grid;
+      gap: 10px;
+    }
+
+    .provider,
+    .task {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 13px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .provider strong,
+    .task strong { display: block; margin-bottom: 4px; }
+    .provider span,
+    .task span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .kv div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f0ec;
+      font-size: 13px;
+    }
+
+    .kv div:last-child { border-bottom: 0; padding-bottom: 0; }
+    .kv span { color: var(--muted); }
+    .kv strong { text-align: right; }
+
+    .code {
+      border-radius: 8px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-x: auto;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafaf8;
+      padding: 12px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .mini-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mini-card strong {
+      font-size: 18px;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .page-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      z-index: 20;
+      background: rgba(24, 24, 27, .45);
+      padding: 20px;
+    }
+
+    .modal-backdrop.show { display: grid; }
+
+    .modal {
+      width: min(760px, 100%);
+      max-height: min(760px, calc(100vh - 40px));
+      overflow: auto;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 28px 70px rgba(24, 24, 27, .25);
+    }
+
+    @media (max-width: 1120px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-two { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .mini-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .main { grid-template-rows: auto 1fr; }
+      .topbar { position: static; flex-direction: column; align-items: flex-start; padding: 14px; }
+      .content { padding: 16px; }
+      .nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .metrics, .toolbar { grid-template-columns: 1fr; }
+      .top-actions { width: 100%; flex-wrap: wrap; }
+      .top-actions .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">管</div>
+        <div>
+          <strong>后台管理控制台</strong>
+          <span>高考志愿填报助手</span>
+        </div>
+      </div>
+
+      <div class="nav-title">管理</div>
+      <nav class="nav" aria-label="后台导航">
+        <button class="active" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13h8V3H3v10Zm10 8h8V3h-8v18ZM3 21h8v-6H3v6Z"/></svg>
+          总览
+        </button>
+        <button data-section="users">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          用户管理
+        </button>
+        <button data-section="llm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M1 9h3"/></svg>
+          LLM 管理
+        </button>
+        <button data-section="database">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>
+          院校数据库
+        </button>
+        <button data-section="api">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/><path d="M14 4l-4 16"/></svg>
+          API 管理
+        </button>
+      </nav>
+
+      <div class="nav-title">入口</div>
+      <a class="side-link" href="./gaokao-assistant.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        返回产品页面
+      </a>
+
+      <div class="side-card">
+        <div><span>环境</span><strong>Production</strong></div>
+        <div><span>API 状态</span><strong>99.96%</strong></div>
+        <div><span>数据版本</span><strong>2026.06.11</strong></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">总览</h1>
+          <p id="pageDesc">系统运行、会员、数据和模型调用概览</p>
+        </div>
+        <div class="top-actions">
+          <span class="badge green">管理员：运营负责人</span>
+          <button class="btn">导出日志</button>
+          <button class="btn primary">发布数据版本</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="overview" class="section active">
+          <div class="metrics">
+            <div class="metric"><span>注册用户</span><strong>128,430</strong><span class="badge green">+12.4%</span></div>
+            <div class="metric"><span>Plus / Ultra</span><strong>8,942</strong><span class="badge blue">转化 6.9%</span></div>
+            <div class="metric"><span>今日 LLM 调用</span><strong>326,918</strong><span class="badge orange">成本 ¥4,218</span></div>
+            <div class="metric"><span>院校数据覆盖</span><strong>99.2%</strong><span class="badge green">已审核</span></div>
+          </div>
+          <div class="grid-two">
+            <div class="panel">
+              <div class="panel-head"><div><h2>实时任务</h2><p>数据抓取、AI 补全和审核队列</p></div><button class="btn">查看队列</button></div>
+              <div class="panel-body">
+                <div class="task-list">
+                  <div class="task"><div><strong>浙江招生计划 PDF 解析</strong><span>解析 184 个院校专业组，字段校验中。</span></div><span class="badge orange">运行中</span></div>
+                  <div class="task"><div><strong>AI 补全新增专业就业方向</strong><span>32 条等待人工复核，不进入关键推荐。</span></div><span class="badge purple">待审核</span></div>
+                  <div class="task"><div><strong>政策变更监控</strong><span>江苏考试院检测到新公告，等待条款切分。</span></div><span class="badge blue">待处理</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>系统健康</h2><span class="badge green">正常</span></div>
+              <div class="panel-body">
+                <div class="kv">
+                  <div><span>ECS API P95</span><strong>214ms</strong></div>
+                  <div><span>Redis 命中率</span><strong>92.7%</strong></div>
+                  <div><span>PostgreSQL 连接</span><strong>68 / 300</strong></div>
+                  <div><span>OSS 报告文件</span><strong>1.8 TB</strong></div>
+                  <div><span>LLM 首 token</span><strong>1.42s</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="users" class="section">
+          <div class="panel">
+            <div class="panel-head"><div><h2>用户管理</h2><p>用户档案、会员、额度、AK/SK 与风控</p></div><button class="btn primary">批量调整额度</button></div>
+            <div class="panel-body">
+              <div class="toolbar">
+                <input value="浙江 642" aria-label="搜索用户">
+                <select><option>全部会员</option><option>普通</option><option>Plus</option><option>Ultra</option></select>
+                <select><option>全部状态</option><option>正常</option><option>风控中</option><option>已禁用</option></select>
+                <select><option>API 权限</option><option>无</option><option>试用</option><option>商业</option></select>
+                <button class="btn">筛选</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>用户</th><th>考生档案</th><th>会员</th><th>今日额度</th><th>AK/SK</th><th>最近行为</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td>微信用户 A</td><td>浙江 · 642 · 18320</td><td><span class="badge blue">Plus 月付</span></td><td>136 / 200</td><td>gk_ak_9X2M... / 已加密</td><td>生成志愿方案</td><td><span class="badge green">正常</span></td></tr>
+                    <tr><td>家长用户 B</td><td>江苏 · 610 · 22480</td><td><span class="badge purple">Ultra 周付</span></td><td>482 / 1000</td><td>gk_ak_41KD... / 已加密</td><td>调用概率 API</td><td><span class="badge green">正常</span></td></tr>
+                    <tr><td>机构账号 C</td><td>批量导入 89 人</td><td><span class="badge purple">Ultra 月付</span></td><td>8,120 / 20,000</td><td>gk_ak_org... / 已加密</td><td>批量查询院校</td><td><span class="badge orange">观察</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="llm" class="section">
+          <div class="grid-two">
+            <div class="panel">
+              <div class="panel-head"><div><h2>LLM Provider</h2><p>注册、健康检查、密钥加密和成本监控</p></div><button class="btn primary">新增 Provider</button></div>
+              <div class="panel-body">
+                <div class="provider-list">
+                  <div class="provider"><div><strong>OpenAI</strong><span>专家视角、长报告、复杂推理。Key 使用 KMS envelope encryption。</span></div><span class="badge green">健康</span></div>
+                  <div class="provider"><div><strong>阿里云百炼</strong><span>政策问答、中文摘要、低延迟路由。</span></div><span class="badge green">健康</span></div>
+                  <div class="provider"><div><strong>DeepSeek</strong><span>结构化抽取、低成本批处理。</span></div><span class="badge orange">限流</span></div>
+                  <div class="provider"><div><strong>本地模型</strong><span>隐私场景、离线解析、兜底。</span></div><span class="badge blue">备用</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>路由规则</h2><button class="btn">编辑规则</button></div>
+              <div class="panel-body">
+                <div class="kv">
+                  <div><span>政策 RAG</span><strong>百炼 -> OpenAI</strong></div>
+                  <div><span>专家 Skill</span><strong>OpenAI 高级模型</strong></div>
+                  <div><span>PDF 抽取</span><strong>DeepSeek 批处理</strong></div>
+                  <div><span>普通会员</span><strong>标准低成本模型</strong></div>
+                  <div><span>Ultra</span><strong>长上下文模型</strong></div>
+                </div>
+                <pre class="code">route:
+  task: expert_skill
+  member: Ultra
+  provider: OpenAI
+  fallback: Bailian
+  stream: sse</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="database" class="section">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h2>离线院校数据库</h2><p>完全采用 gaokao-vault：13 类数据源、增量去重、断点续爬和反爬切换</p></div>
+              <div class="action-row">
+                <button class="btn primary" id="syncOfflineBtn">同步离线数据</button>
+                <button class="btn" id="taskStatusBtn">同步任务执行情况</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="mini-grid">
+                <div class="mini-card"><span>数据源覆盖</span><strong>13 类</strong><span>院校、专业、分数线、一分一段、计划、章程等</span></div>
+                <div class="mini-card"><span>增量去重</span><strong>SHA-256</strong><span>content_hash 变更追踪</span></div>
+                <div class="mini-card"><span>反爬策略</span><strong>双 Session</strong><span>HTTP 快速请求 + Stealth 浏览器</span></div>
+                <div class="mini-card"><span>代理池</span><strong>三层</strong><span>付费代理 > 免费代理 > 直连</span></div>
+                <div class="mini-card"><span>断点续爬</span><strong>已启用</strong><span>Ctrl+C 优雅暂停，自动恢复</span></div>
+                <div class="mini-card"><span>任务编排</span><strong>三阶段</strong><span>自动处理数据依赖</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-two">
+            <div class="panel">
+              <div class="panel-head"><div><h2>同步离线数据任务</h2><p>后台调用 gaokao-vault Typer CLI 增量同步</p></div><span class="badge green">incremental</span></div>
+              <div class="panel-body">
+                <div class="task-list" id="offlineTaskList">
+                  <div class="task">
+                    <div><strong>job_20260611_001 · 增量同步</strong><span>阶段 3/3：招生章程 content_hash 校验，已处理 12,846 条。</span></div>
+                    <span class="badge orange">运行中</span>
+                  </div>
+                  <div class="task">
+                    <div><strong>job_20260610_008 · 增量同步</strong><span>HTTP Session 完成 92%，自动切换 Stealth 浏览器处理 18 个反爬页面。</span></div>
+                    <span class="badge green">完成</span>
+                  </div>
+                  <div class="task">
+                    <div><strong>job_20260609_003 · 断点恢复</strong><span>从 checkpoint 恢复，代理池回退到直连，失败 2 条已重试。</span></div>
+                    <span class="badge green">完成</span>
+                  </div>
+                </div>
+                <pre class="code">gaokao-vault crawl --mode incremental --year 2026
+gaokao-vault status --job job_20260611_001
+gaokao-vault crawl --resume job_20260609_003</pre>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><h2>执行情况摘要</h2><button class="btn" id="openStatusBtn">打开详情</button></div>
+              <div class="panel-body">
+                <div class="kv">
+                  <div><span>当前阶段</span><strong>Stage 3 · 入库与去重</strong></div>
+                  <div><span>已处理数据</span><strong>12,846 / 18,420</strong></div>
+                  <div><span>新增 content_hash</span><strong>1,284</strong></div>
+                  <div><span>变更追踪</span><strong>326 条</strong></div>
+                  <div><span>代理状态</span><strong>付费代理 84% / 免费 11% / 直连 5%</strong></div>
+                  <div><span>预计完成</span><strong>18 分钟</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>离线数据库查询</h2><p>通过后端接口分页查询 gaokao-vault PostgreSQL 每张表数据</p></div><span class="badge blue" id="pageBadge">第 1 页</span></div>
+            <div class="panel-body">
+              <div class="toolbar">
+                <select id="offlineTableSelect" aria-label="选择离线数据表">
+                  <option value="schools">schools · 院校表</option>
+                  <option value="majors">majors · 专业表</option>
+                  <option value="score_lines">score_lines · 分数线</option>
+                  <option value="rank_segments">rank_segments · 一分一段</option>
+                  <option value="admission_plans">admission_plans · 招生计划</option>
+                  <option value="charters">charters · 招生章程</option>
+                </select>
+                <input id="offlineKeyword" value="计算机" aria-label="离线库查询关键词">
+                <select id="pageSizeSelect"><option>20 条/页</option><option>50 条/页</option><option>100 条/页</option></select>
+                <select><option>2026</option><option>2025</option><option>2024</option></select>
+                <button class="btn" id="offlineQueryBtn">查询表数据</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>主键</th><th>表名</th><th>核心字段</th><th>content_hash</th><th>更新时间</th><th>来源</th></tr></thead>
+                  <tbody id="offlineRows">
+                    <tr><td>sch_10336</td><td>schools</td><td>杭州电子科技大学 · 浙江 · 公办本科</td><td>7f8a...9c21</td><td>2026-06-11 14:20</td><td>gaokao-vault</td></tr>
+                    <tr><td>sch_10251</td><td>schools</td><td>华东理工大学 · 上海 · 双一流</td><td>ab31...22d0</td><td>2026-06-11 14:18</td><td>gaokao-vault</td></tr>
+                    <tr><td>sch_10287</td><td>schools</td><td>南京航空航天大学 · 江苏 · 211</td><td>ef04...88aa</td><td>2026-06-11 14:12</td><td>gaokao-vault</td></tr>
+                    <tr><td>sch_11646</td><td>schools</td><td>宁波大学 · 浙江 · 双一流</td><td>18cb...6f19</td><td>2026-06-11 14:09</td><td>gaokao-vault</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <span id="pageInfo">接口：GET /admin/offline-db/tables/schools/rows?page=1&page_size=20</span>
+                <div class="page-actions">
+                  <button class="btn" id="prevPageBtn">上一页</button>
+                  <button class="btn" id="nextPageBtn">下一页</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="api" class="section">
+          <div class="grid-two">
+            <div class="panel">
+              <div class="panel-head"><div><h2>API 管理</h2><p>客户端、AK/SK、限流、账单和接口权限</p></div><button class="btn primary">创建客户端</button></div>
+              <div class="panel-body table-wrap">
+                <table>
+                  <thead><tr><th>客户端</th><th>AK</th><th>套餐</th><th>QPS</th><th>今日调用</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td>用户 A</td><td>gk_ak_9X2M...</td><td>Plus</td><td>5</td><td>42</td><td><span class="badge green">正常</span></td></tr>
+                    <tr><td>机构账号 C</td><td>gk_ak_org...</td><td>Ultra 商业</td><td>50</td><td>18,420</td><td><span class="badge orange">观察</span></td></tr>
+                    <tr><td>合作方 D</td><td>gk_ak_b2b...</td><td>企业</td><td>100</td><td>62,801</td><td><span class="badge green">正常</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>接口策略</h2><button class="btn">编辑限流</button></div>
+              <div class="panel-body">
+                <div class="kv">
+                  <div><span>/api/v1/schools</span><strong>公开字段</strong></div>
+                  <div><span>/api/v1/majors</span><strong>公开字段</strong></div>
+                  <div><span>/api/v1/admission-plans</span><strong>Plus+</strong></div>
+                  <div><span>/api/v1/probability</span><strong>Ultra/企业</strong></div>
+                  <div><span>签名</span><strong>HMAC-SHA256</strong></div>
+                </div>
+                <pre class="code">GET /api/v1/schools?province=浙江
+X-API-Key: gk_ak_xxx
+X-Signature: sha256=...</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="taskModal" role="dialog" aria-modal="true" aria-label="同步任务执行情况">
+    <div class="modal">
+      <div class="panel-head">
+        <div><h2>gaokao-vault 同步任务执行情况</h2><p>job_20260611_001 · incremental · PostgreSQL</p></div>
+        <button class="btn" id="closeTaskModal">关闭</button>
+      </div>
+      <div class="panel-body">
+        <div class="mini-grid">
+          <div class="mini-card"><span>阶段 1</span><strong>数据依赖</strong><span class="badge green">完成</span></div>
+          <div class="mini-card"><span>阶段 2</span><strong>抓取解析</strong><span class="badge green">完成</span></div>
+          <div class="mini-card"><span>阶段 3</span><strong>去重入库</strong><span class="badge orange">运行中</span></div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>数据源</th><th>处理量</th><th>反爬策略</th><th>代理</th><th>变更</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td>院校基础数据</td><td>2,914 / 2,914</td><td>HTTP Session</td><td>付费代理</td><td>新增 12</td><td><span class="badge green">完成</span></td></tr>
+              <tr><td>招生计划</td><td>8,246 / 9,820</td><td>HTTP + Stealth</td><td>付费代理</td><td>变更 214</td><td><span class="badge orange">运行中</span></td></tr>
+              <tr><td>招生章程</td><td>1,686 / 3,112</td><td>Stealth 浏览器</td><td>免费代理</td><td>新增 98</td><td><span class="badge orange">运行中</span></td></tr>
+              <tr><td>一分一段</td><td>31 / 31</td><td>HTTP Session</td><td>直连</td><td>无变化</td><td><span class="badge green">完成</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <pre class="code">[14:20:31] Stage 3 started: hash compare and upsert
+[14:21:08] content_hash changed: admission_plans.zhejiang.2026
+[14:22:44] anti-bot detected, switching to stealth browser
+[14:23:10] checkpoint saved: job_20260611_001.stage3.offset_12846</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titles = {
+      overview: ["总览", "系统运行、会员、数据和模型调用概览"],
+      users: ["用户管理", "用户档案、会员、额度、AK/SK 与风控"],
+      llm: ["LLM 管理", "Provider 注册、路由、密钥加密和调用审计"],
+      database: ["离线院校数据库", "gaokao-vault 增量同步、任务执行情况和表级分页查询"],
+      api: ["API 管理", "客户端、AK/SK、限流、账单和接口权限"]
+    };
+
+    function showSection(id) {
+      document.querySelectorAll(".section").forEach(section => section.classList.toggle("active", section.id === id));
+      document.querySelectorAll("[data-section]").forEach(button => button.classList.toggle("active", button.dataset.section === id));
+      document.getElementById("pageTitle").textContent = titles[id][0];
+      document.getElementById("pageDesc").textContent = titles[id][1];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-section]").forEach(button => {
+      button.addEventListener("click", () => showSection(button.dataset.section));
+    });
+
+    const taskModal = document.getElementById("taskModal");
+    const openTaskModal = () => taskModal.classList.add("show");
+    document.getElementById("taskStatusBtn").addEventListener("click", openTaskModal);
+    document.getElementById("openStatusBtn").addEventListener("click", openTaskModal);
+    document.getElementById("closeTaskModal").addEventListener("click", () => taskModal.classList.remove("show"));
+    taskModal.addEventListener("click", event => {
+      if (event.target === taskModal) taskModal.classList.remove("show");
+    });
+
+    document.getElementById("syncOfflineBtn").addEventListener("click", () => {
+      document.getElementById("offlineTaskList").insertAdjacentHTML("afterbegin", `
+        <div class="task">
+          <div><strong>job_20260611_002 · 增量同步</strong><span>已调用 gaokao-vault crawl --mode incremental，正在执行三阶段任务编排。</span></div>
+          <span class="badge orange">刚启动</span>
+        </div>
+      `);
+      openTaskModal();
+    });
+
+    const tableSamples = {
+      schools: [
+        ["sch_10336", "schools", "杭州电子科技大学 · 浙江 · 公办本科", "7f8a...9c21"],
+        ["sch_10251", "schools", "华东理工大学 · 上海 · 双一流", "ab31...22d0"],
+        ["sch_10287", "schools", "南京航空航天大学 · 江苏 · 211", "ef04...88aa"],
+        ["sch_11646", "schools", "宁波大学 · 浙江 · 双一流", "18cb...6f19"]
+      ],
+      majors: [
+        ["maj_080901", "majors", "计算机科学与技术 · 工学 · 四年", "4a92...c771"],
+        ["maj_080701", "majors", "电子信息工程 · 工学 · 四年", "bd01...8a0e"],
+        ["maj_101011", "majors", "智能医学工程 · 工学 · 四年", "19df...ee42"],
+        ["maj_071201", "majors", "统计学 · 理学 · 四年", "62bc...001f"]
+      ],
+      score_lines: [
+        ["line_zj_2025_001", "score_lines", "杭电计算机 · 最低 642 · 位次 19420", "ca21...788f"],
+        ["line_zj_2025_002", "score_lines", "华东理工计算机 · 最低 648 · 位次 17920", "d8ea...3391"],
+        ["line_js_2025_018", "score_lines", "南航电子信息 · 最低 646 · 位次 16780", "725a...aa91"],
+        ["line_zj_2024_211", "score_lines", "宁波大学信管 · 最低 625 · 位次 28210", "ba45...5df0"]
+      ],
+      rank_segments: [
+        ["rank_zj_2026_642", "rank_segments", "浙江 642 分 · 累计 18,320", "15ac...98d2"],
+        ["rank_zj_2026_641", "rank_segments", "浙江 641 分 · 累计 18,910", "a8f1...2ccd"],
+        ["rank_zj_2026_640", "rank_segments", "浙江 640 分 · 累计 19,482", "78ba...0fe1"],
+        ["rank_zj_2026_639", "rank_segments", "浙江 639 分 · 累计 20,076", "9dc1...77b8"]
+      ],
+      admission_plans: [
+        ["plan_zj_10336_080901", "admission_plans", "杭电计算机 · 浙江 · 计划 132", "b28d...e45c"],
+        ["plan_zj_10251_0809", "admission_plans", "华东理工计算机类 · 浙江 · 计划 12", "63d0...112b"],
+        ["plan_zj_10287_0807", "admission_plans", "南航电子信息类 · 浙江 · 计划 18", "a032...f9a1"],
+        ["plan_zj_11646_120102", "admission_plans", "宁波大学信管 · 浙江 · 计划 42", "fd90...b61e"]
+      ],
+      charters: [
+        ["charter_10336_2026", "charters", "杭州电子科技大学 2026 招生章程", "9ccd...2f41"],
+        ["charter_10251_2026", "charters", "华东理工大学 2026 招生章程", "0b91...12ee"],
+        ["charter_10287_2026", "charters", "南京航空航天大学 2026 招生章程", "18ae...9932"],
+        ["charter_11646_2026", "charters", "宁波大学 2026 招生章程", "71dc...a83b"]
+      ]
+    };
+
+    let currentPage = 1;
+    function renderOfflineRows() {
+      const table = document.getElementById("offlineTableSelect").value;
+      const rows = tableSamples[table].map(row => `
+        <tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td>2026-06-11 14:${10 + currentPage}</td><td>gaokao-vault</td></tr>
+      `).join("");
+      document.getElementById("offlineRows").innerHTML = rows;
+      document.getElementById("pageBadge").textContent = `第 ${currentPage} 页`;
+      document.getElementById("pageInfo").textContent = `接口：GET /admin/offline-db/tables/${table}/rows?page=${currentPage}&page_size=20`;
+    }
+
+    document.getElementById("offlineQueryBtn").addEventListener("click", () => {
+      currentPage = 1;
+      renderOfflineRows();
+    });
+    document.getElementById("offlineTableSelect").addEventListener("change", () => {
+      currentPage = 1;
+      renderOfflineRows();
+    });
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      currentPage = Math.max(1, currentPage - 1);
+      renderOfflineRows();
+    });
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      currentPage += 1;
+      renderOfflineRows();
+    });
+  </script>
+</body>
+</html>

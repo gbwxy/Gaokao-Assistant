@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高考志愿填报助手 - 产品控制台</title>
+  <style>
+    :root {
+      --bg: #f7f7f4;
+      --panel: #ffffff;
+      --ink: #18181b;
+      --muted: #71717a;
+      --soft: #efefea;
+      --line: #e4e4df;
+      --brand: #111827;
+      --accent: #2563eb;
+      --green: #087443;
+      --orange: #b54708;
+      --red: #b42318;
+      --purple: #6941c6;
+      --radius: 8px;
+      --shadow: 0 18px 45px rgba(24, 24, 27, .07);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      padding: 14px;
+      background: #fbfbf8;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 850;
+    }
+
+    .brand strong { display: block; font-size: 15px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .new-chat {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(24, 24, 27, .05);
+    }
+
+    .nav-title {
+      margin: 10px 8px 4px;
+      color: #8a8a83;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .nav {
+      display: grid;
+      gap: 4px;
+    }
+
+    .nav button,
+    .history button {
+      border: 0;
+      min-height: 38px;
+      border-radius: 8px;
+      background: transparent;
+      color: #3f3f46;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      text-align: left;
+    }
+
+    .nav button:hover,
+    .nav button.active,
+    .history button:hover {
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    svg { width: 18px; height: 18px; flex: 0 0 auto; }
+
+    .history {
+      display: grid;
+      gap: 3px;
+      overflow: auto;
+      min-height: 120px;
+      padding-right: 2px;
+    }
+
+    .history button {
+      align-items: flex-start;
+      padding-top: 9px;
+      padding-bottom: 9px;
+      line-height: 1.25;
+    }
+
+    .history small {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .side-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .keybox {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .keyline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .keyline code {
+      color: #27272a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 64px minmax(0, 1fr);
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 247, 244, .88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      font-weight: 700;
+    }
+
+    .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .btn.blue { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.icon { width: 36px; padding: 0; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: #ededf0;
+      color: #3f3f46;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .badge.green { background: #e8f7ef; color: var(--green); }
+    .badge.orange { background: #fff3e6; color: var(--orange); }
+    .badge.blue { background: #e8f1ff; color: var(--accent); }
+    .badge.red { background: #fee4e2; color: var(--red); }
+    .badge.purple { background: #f1ecff; color: var(--purple); }
+
+    .content {
+      min-width: 0;
+      padding: 22px 24px 32px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .chat-layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 344px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .chat-main {
+      min-height: calc(100vh - 118px);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 18px;
+    }
+
+    .hero {
+      padding-top: 18px;
+      text-align: center;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(30px, 5vw, 54px);
+      line-height: 1.05;
+      font-weight: 780;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin: 12px auto 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .chips {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      padding: 0 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #3f3f46;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .messages {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    .msg {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 12px;
+      max-width: 880px;
+    }
+
+    .msg.user {
+      margin-left: auto;
+      grid-template-columns: minmax(0, 1fr) 34px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #111827;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .msg.user .avatar { background: #2563eb; grid-column: 2; }
+    .msg.user .bubble { grid-column: 1; grid-row: 1; background: #e8f1ff; }
+
+    .bubble {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 14px 15px;
+      line-height: 1.68;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, .04);
+    }
+
+    .bubble h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .bubble p { margin: 0 0 10px; }
+    .bubble p:last-child { margin-bottom: 0; }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .result-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafaf8;
+      padding: 12px;
+    }
+
+    .result-card strong { display: block; margin-bottom: 6px; }
+    .result-card span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+    .composer {
+      position: sticky;
+      bottom: 18px;
+      z-index: 4;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+
+    .composer textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .composer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .composer-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tool-select {
+      border: 1px solid var(--line);
+      background: #fbfbf8;
+      border-radius: 8px;
+      min-height: 32px;
+      padding: 0 10px;
+      color: #3f3f46;
+      font-weight: 650;
+      max-width: 180px;
+    }
+
+    .context {
+      display: grid;
+      gap: 12px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, .04);
+      min-width: 0;
+    }
+
+    .panel-head {
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .panel-body { padding: 14px; }
+
+    .kv {
+      display: grid;
+      gap: 9px;
+      font-size: 13px;
+    }
+
+    .kv div {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid #f0f0ec;
+    }
+
+    .kv div:last-child { border-bottom: 0; padding-bottom: 0; }
+    .kv span { color: var(--muted); }
+    .kv strong { text-align: right; }
+
+    .expert-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .expert {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: left;
+      display: grid;
+      gap: 4px;
+    }
+
+    .expert.active {
+      border-color: #111827;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, .08);
+    }
+
+    .expert strong { font-size: 13px; }
+    .expert span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+    .data-grid,
+    .plans {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .toolbar {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, minmax(140px, .6fr)) auto;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(24, 24, 27, .04);
+    }
+
+    input, select {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfbf8;
+      padding: 0 11px;
+      outline: 0;
+      min-width: 0;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #111827;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, .08);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: #52525b;
+      background: #fafaf8;
+      font-weight: 800;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .assessment-layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 16px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+    }
+
+    .score {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fafaf8;
+    }
+
+    .score span { display: block; color: var(--muted); font-size: 12px; }
+    .score strong { display: block; margin-top: 6px; font-size: 22px; }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .plan {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .plan.featured {
+      border-color: #111827;
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, .08);
+    }
+
+    .plan h3 { margin: 0; font-size: 18px; }
+    .price { font-size: 30px; font-weight: 850; }
+    .price small { color: var(--muted); font-size: 13px; font-weight: 650; }
+    .features { display: grid; gap: 9px; padding: 0; margin: 0; list-style: none; color: #3f3f46; font-size: 13px; line-height: 1.4; }
+    .features li::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 8px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      z-index: 20;
+      background: rgba(24, 24, 27, .45);
+      padding: 20px;
+    }
+
+    .modal-backdrop.show { display: grid; }
+    .modal {
+      width: min(460px, 100%);
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 28px 70px rgba(24, 24, 27, .25);
+      overflow: hidden;
+    }
+
+    .qr {
+      width: 178px;
+      height: 178px;
+      margin: 8px auto 14px;
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(7, 1fr);
+      gap: 5px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .qr i { background: #111827; border-radius: 3px; }
+    .qr i:nth-child(2n) { opacity: .28; }
+    .qr i:nth-child(5n) { opacity: .65; }
+    .qr i:nth-child(9n) { opacity: 1; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1120px) {
+      .chat-layout { grid-template-columns: 1fr; }
+      .context { position: static; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .toolbar { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .assessment-layout, .plan-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .history { display: none; }
+      .main { grid-template-rows: auto 1fr; }
+      .topbar { position: static; padding: 14px; align-items: flex-start; flex-direction: column; }
+      .content { padding: 16px; }
+      .nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .context, .result-grid, .score-row { grid-template-columns: 1fr; }
+      .composer-row { align-items: stretch; flex-direction: column; }
+      .tool-select, .btn.blue { width: 100%; max-width: none; }
+      .toolbar { grid-template-columns: 1fr; }
+      .top-actions { width: 100%; flex-wrap: wrap; }
+      .top-actions .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">志</div>
+        <div>
+          <strong>高考志愿填报助手</strong>
+          <span>产品控制台</span>
+        </div>
+      </div>
+
+      <button class="new-chat" data-new-chat="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        新建志愿对话
+      </button>
+
+      <div class="nav-title">功能</div>
+      <nav class="nav" aria-label="产品导航">
+        <button class="active" data-section="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/></svg>
+          志愿助手
+        </button>
+        <button data-section="schools">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg>
+          院校数据查询
+        </button>
+        <button data-section="assessment">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          测评中心
+        </button>
+        <button data-section="membership">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          会员中心
+        </button>
+      </nav>
+
+      <div class="nav-title">最近对话</div>
+      <div class="history">
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/></svg><span>浙江 642 分怎么填？<small>计算机、电子信息、临床医学</small></span></button>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/></svg><span>色弱能否报医学？<small>浙江政策 + 招生章程</small></span></button>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z"/></svg><span>杭电和浙工大比较<small>就业、城市、专业组</small></span></button>
+      </div>
+
+      <div class="side-footer">
+        <div class="keybox">
+          <div class="keyline"><span>API AK</span><code>gk_ak_9X2M...</code></div>
+          <div class="keyline"><span>API SK</span><code>已加密，可重置</code></div>
+          <div class="keyline"><span>今日额度</span><strong>136 / 200</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">志愿助手</h1>
+          <p id="pageDesc">用对话方式完成政策解读、专家视角和志愿推荐</p>
+        </div>
+        <div class="top-actions">
+          <span class="badge green">Plus · 月付</span>
+          <a class="btn" href="./admin-console.html" title="后台管理控制台">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            后台管理
+          </a>
+          <button class="btn" id="loginBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.2c0 4.3-4 7.8-9 7.8-1 0-2-.1-2.9-.4L4 22l1.5-4.1C4 16.5 3 14.5 3 12.2 3 7.9 7 4.4 12 4.4s9 3.5 9 7.8Z"/><path d="M8.5 11h.01M15.5 11h.01"/></svg>
+            微信登录
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="assistant" class="section active">
+          <div class="chat-layout">
+            <div class="chat-main">
+              <div class="hero">
+                <h2>问我任何志愿填报问题</h2>
+                <p>输入分数、位次、选科和偏好，AI 会结合院校数据库、招生政策、测评结果与专家视角，给出可解释的冲稳保建议。</p>
+                <div class="chips">
+                  <button class="chip quick">浙江 642 分，物化生，想学计算机怎么填？</button>
+                  <button class="chip quick">帮我用张雪峰视角分析专业性价比</button>
+                  <button class="chip quick">服从调剂是不是一定不会退档？</button>
+                </div>
+              </div>
+
+              <div class="messages" id="messages">
+                <article class="msg user">
+                  <div class="avatar">我</div>
+                  <div class="bubble">浙江 642 分，位次 18320，物化生，想在杭州、上海、南京附近读计算机或电子信息，怎么填比较稳？</div>
+                </article>
+                <article class="msg">
+                  <div class="avatar">AI</div>
+                  <div class="bubble">
+                    <h3>初步建议：主体放在稳妥档，少量冲刺，不要把所有名额压在热门计算机。</h3>
+                    <p>我已把你的 MBTI INTJ、霍兰德 I-C-S 纳入上下文。你更适合系统性、研究型、工程型专业，计算机、电子信息、自动化、统计数据方向匹配度较高。</p>
+                    <div class="result-grid">
+                      <div class="result-card"><strong>冲刺 2-4 个</strong><span>华东理工计算机类、南航电子信息类，概率约 39%-46%。</span></div>
+                      <div class="result-card"><strong>稳妥 8-12 个</strong><span>杭电计算机、浙工大自动化，是主体配置区间。</span></div>
+                      <div class="result-card"><strong>保底 4-6 个</strong><span>宁波大学信管、浙江理工电子信息，概率 84% 以上。</span></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+
+              <div class="composer">
+                <textarea id="prompt" placeholder="输入你的问题，例如：浙江 642 分位次 18320，物化生，想读计算机和临床医学，帮我生成冲稳保方案"></textarea>
+                <div class="composer-row">
+                  <div class="composer-tools">
+                    <select class="tool-select" id="expertSelect" title="专家视角">
+                      <option>张雪峰视角</option>
+                      <option>晨雾视角</option>
+                      <option>陈晟视角</option>
+                      <option>储殷视角</option>
+                      <option>薛耀康视角</option>
+                      <option>多专家对比</option>
+                    </select>
+                    <select class="tool-select" title="上下文">
+                      <option>加入测评结果</option>
+                      <option>不加入测评结果</option>
+                    </select>
+                    <select class="tool-select" title="任务类型">
+                      <option>志愿推荐</option>
+                      <option>政策解读</option>
+                      <option>院校比较</option>
+                      <option>专业就业分析</option>
+                    </select>
+                  </div>
+                  <button class="btn blue" id="sendBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7Z"/></svg>
+                    发送
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="context">
+              <div class="panel">
+                <div class="panel-head"><h3>考生上下文</h3><span class="badge green">已加入</span></div>
+                <div class="panel-body">
+                  <div class="kv">
+                    <div><span>省份/年份</span><strong>浙江 · 2026</strong></div>
+                    <div><span>分数/位次</span><strong>642 / 18,320</strong></div>
+                    <div><span>选科</span><strong>物理 化学 生物</strong></div>
+                    <div><span>MBTI</span><strong>INTJ · 82%</strong></div>
+                    <div><span>霍兰德</span><strong>I-C-S</strong></div>
+                    <div><span>偏好</span><strong>计算机、电子信息、医学</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h3>专家视角</h3><span class="badge blue">可切换</span></div>
+                <div class="panel-body">
+                  <div class="expert-list">
+                    <button class="expert active" data-expert="张雪峰视角"><strong>张雪峰视角</strong><span>就业、城市、性价比、避坑</span></button>
+                    <button class="expert" data-expert="晨雾视角"><strong>晨雾视角</strong><span>规则、数据、批次、严谨推演</span></button>
+                    <button class="expert" data-expert="陈晟视角"><strong>陈晟视角</strong><span>政策机制、章程、风险边界</span></button>
+                    <button class="expert" data-expert="储殷视角"><strong>储殷视角</strong><span>产业趋势、就业结构、长期判断</span></button>
+                    <button class="expert" data-expert="薛耀康视角"><strong>薛耀康视角</strong><span>志愿组合、实操、风险控制</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head"><h3>政策引用</h3><span class="badge orange">浙江</span></div>
+                <div class="panel-body">
+                  <div class="kv">
+                    <div><span>平行志愿</span><strong>专业 + 院校</strong></div>
+                    <div><span>选科限制</span><strong>物化绑定专业增加</strong></div>
+                    <div><span>退档风险</span><strong>体检/语种/单科</strong></div>
+                    <div><span>来源</span><strong>省考试院 + 章程</strong></div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="schools" class="section">
+          <div class="data-grid">
+            <div class="toolbar">
+              <input value="计算机" aria-label="搜索关键词">
+              <select><option>全国</option><option>浙江</option><option>江苏</option><option>上海</option></select>
+              <select><option>全部层次</option><option>985</option><option>211</option><option>双一流</option></select>
+              <select><option>官方/已审核</option><option>含 AI 补全</option><option>仅 AI 待复核</option></select>
+              <button class="btn primary">查询</button>
+            </div>
+            <div class="panel table-wrap">
+              <table>
+                <thead><tr><th>院校</th><th>专业/专业组</th><th>2026 计划</th><th>2025 最低位次</th><th>录取概率</th><th>数据来源</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td>杭州电子科技大学</td><td>计算机科学与技术</td><td>132</td><td>19,420</td><td><span class="badge green">72%</span></td><td>省考试院 + 招生章程</td><td><span class="badge green">已审核</span></td></tr>
+                  <tr><td>南京航空航天大学</td><td>电子信息类</td><td>18</td><td>16,780</td><td><span class="badge orange">39%</span></td><td>阳光高考 + 官网 PDF</td><td><span class="badge green">已审核</span></td></tr>
+                  <tr><td>华东理工大学</td><td>计算机类</td><td>12</td><td>17,920</td><td><span class="badge orange">46%</span></td><td>阳光高考</td><td><span class="badge green">已审核</span></td></tr>
+                  <tr><td>某新增招生专业</td><td>智能医学工程</td><td>8</td><td>暂无</td><td><span class="badge purple">待估算</span></td><td>AI 搜索补全</td><td><span class="badge orange">待复核</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="assessment" class="section">
+          <div class="assessment-layout">
+            <div class="panel">
+              <div class="panel-head"><h3>MBTI 分析</h3><span class="badge green">INTJ · 82%</span></div>
+              <div class="panel-body">
+                <div class="score-row">
+                  <div class="score"><span>I 内倾</span><strong>72</strong></div>
+                  <div class="score"><span>N 直觉</span><strong>68</strong></div>
+                  <div class="score"><span>T 思考</span><strong>81</strong></div>
+                  <div class="score"><span>J 判断</span><strong>74</strong></div>
+                </div>
+                <p>适合结构清晰、长期积累、复杂问题求解的学习与职业环境。将自动加入 AI 志愿助手上下文。</p>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>霍兰德职业兴趣</h3><span class="badge blue">I-C-S</span></div>
+              <div class="panel-body">
+                <div class="score-row">
+                  <div class="score"><span>I 研究型</span><strong>91</strong></div>
+                  <div class="score"><span>C 常规型</span><strong>76</strong></div>
+                  <div class="score"><span>S 社会型</span><strong>63</strong></div>
+                  <div class="score"><span>E 企业型</span><strong>48</strong></div>
+                </div>
+                <p>推荐专业簇：计算机、电子信息、统计、信息管理、医学技术。可随时重新测评。</p>
+              </div>
+            </div>
+            <div class="panel table-wrap" style="grid-column:1/-1">
+              <table>
+                <thead><tr><th>专业簇</th><th>匹配度</th><th>未来 5-10 年方向</th><th>风险提示</th></tr></thead>
+                <tbody>
+                  <tr><td>计算机类</td><td><span class="badge green">92%</span></td><td>AI 工程、云计算、工业软件、安全工程</td><td>竞争强，需要项目实践和数学基础</td></tr>
+                  <tr><td>电子信息类</td><td><span class="badge green">88%</span></td><td>芯片、通信、车载电子、智能硬件</td><td>课程硬，物理和电路要求高</td></tr>
+                  <tr><td>临床医学</td><td><span class="badge orange">74%</span></td><td>专科医生、科研型医生、医院信息化</td><td>培养周期长，需关注体检限制</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="membership" class="section">
+          <div class="plans">
+            <div class="panel">
+              <div class="panel-head"><h3>会员中心</h3><span class="badge green">登录自动生成 AK/SK</span></div>
+              <div class="panel-body">
+                <div class="kv">
+                  <div><span>Access Key</span><strong>gk_ak_9X2M7C21</strong></div>
+                  <div><span>Secret Key</span><strong>已加密保存，可重置</strong></div>
+                  <div><span>签名方式</span><strong>HMAC-SHA256</strong></div>
+                  <div><span>API 权限</span><strong>Plus 低频 / Ultra 商业</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="plan-grid">
+              <div class="plan">
+                <h3>普通会员</h3>
+                <div class="price">¥0</div>
+                <ul class="features">
+                  <li>每天 10 次免费问答</li>
+                  <li>每天 1 份推荐方案</li>
+                  <li>MBTI 与霍兰德测试</li>
+                  <li>自动生成 AK/SK，低额度试用</li>
+                </ul>
+                <button class="btn">当前方案</button>
+              </div>
+              <div class="plan featured">
+                <h3>Plus 会员</h3>
+                <div class="price">¥39 <small>/ 周</small></div>
+                <div class="price">¥99 <small>/ 月</small></div>
+                <ul class="features">
+                  <li>每天 200 次 AI 问答</li>
+                  <li>全部专家视角</li>
+                  <li>PDF 导出和多方案对比</li>
+                  <li>API 低频调用额度</li>
+                </ul>
+                <button class="btn primary">升级 Plus</button>
+              </div>
+              <div class="plan">
+                <h3>Ultra 会员</h3>
+                <div class="price">¥99 <small>/ 周</small></div>
+                <div class="price">¥299 <small>/ 月</small></div>
+                <ul class="features">
+                  <li>深度模型和长上下文</li>
+                  <li>专家视角深度推演</li>
+                  <li>每月人工复核权益</li>
+                  <li>商业 API 调用额度</li>
+                </ul>
+                <button class="btn primary">升级 Ultra</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-label="微信扫码登录">
+    <div class="modal">
+      <div class="panel-head">
+        <div><h3>微信扫码登录</h3><span class="badge green">登录后自动生成 AK/SK</span></div>
+        <button class="btn icon" id="closeModal" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="panel-body" style="text-align:center">
+        <div class="qr" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <p style="margin:0;color:#71717a;line-height:1.6">使用微信扫描二维码，首次登录将自动创建考生档案、会员账本和 API AK/SK。</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titles = {
+      assistant: ["志愿助手", "用对话方式完成政策解读、专家视角和志愿推荐"],
+      schools: ["院校数据查询", "查询全国院校、专业、招生计划和历史录取数据"],
+      assessment: ["测评中心", "MBTI 与霍兰德结果可加入 AI 对话上下文"],
+      membership: ["会员中心", "登录自动生成 AK/SK，Plus 与 Ultra 支持周/月计费"]
+    };
+
+    function showSection(id) {
+      document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === id));
+      document.querySelectorAll("[data-section]").forEach(b => b.classList.toggle("active", b.dataset.section === id));
+      document.getElementById("pageTitle").textContent = titles[id][0];
+      document.getElementById("pageDesc").textContent = titles[id][1];
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-section]").forEach(btn => {
+      btn.addEventListener("click", () => showSection(btn.dataset.section));
+    });
+
+    document.querySelector("[data-new-chat]").addEventListener("click", () => showSection("assistant"));
+
+    const modal = document.getElementById("loginModal");
+    document.getElementById("loginBtn").addEventListener("click", () => modal.classList.add("show"));
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("show"));
+    modal.addEventListener("click", event => {
+      if (event.target === modal) modal.classList.remove("show");
+    });
+
+    document.querySelectorAll(".expert").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".expert").forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("expertSelect").value = btn.dataset.expert;
+      });
+    });
+
+    document.querySelectorAll(".quick").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("prompt").value = btn.textContent.trim();
+      });
+    });
+
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      const prompt = document.getElementById("prompt");
+      const text = prompt.value.trim() || "帮我基于当前上下文生成一份志愿填报建议";
+      const expert = document.getElementById("expertSelect").value;
+      const messages = document.getElementById("messages");
+      messages.insertAdjacentHTML("beforeend", `
+        <article class="msg user">
+          <div class="avatar">我</div>
+          <div class="bubble">${text.replace(/[<>&]/g, s => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[s]))}</div>
+        </article>
+        <article class="msg">
+          <div class="avatar">AI</div>
+          <div class="bubble">
+            <h3>已按 ${expert} 重新生成建议。</h3>
+            <p>我会继续使用你的分数、位次、选科、测评结果和浙江政策作为上下文。建议先锁定稳妥档，再决定冲刺项是否值得承担波动风险。</p>
+          </div>
+        </article>
+      `);
+      prompt.value = "";
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
